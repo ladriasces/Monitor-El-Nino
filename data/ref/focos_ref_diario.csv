@@ -5947,11 +5947,15 @@ data,uf,bioma,n
 2026-12-03,SE,Mata Atlântica,5
 2026-12-03,TO,Cerrado,3
 2026-12-06,AL,Mata Atlântica,17
+2026-12-06,AM,Amazônia,1
 2026-12-06,BA,Caatinga,3
 2026-12-06,BA,Mata Atlântica,1
 2026-12-06,CE,Caatinga,101
 2026-12-06,MA,Amazônia,2
 2026-12-06,MA,Cerrado,46
+2026-12-06,MT,Amazônia,10
+2026-12-06,MT,Cerrado,1
+2026-12-06,PA,Amazônia,17
 2026-12-06,PB,Caatinga,9
 2026-12-06,PB,Mata Atlântica,2
 2026-12-06,PE,Caatinga,12
@@ -5959,5 +5963,6 @@ data,uf,bioma,n
 2026-12-06,PI,Caatinga,19
 2026-12-06,RN,Caatinga,12
 2026-12-06,RN,Mata Atlântica,2
+2026-12-06,RR,Amazônia,9
 2026-12-06,SE,Caatinga,1
 2026-12-06,SE,Mata Atlântica,1

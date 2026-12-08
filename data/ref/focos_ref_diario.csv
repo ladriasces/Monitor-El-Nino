@@ -5966,6 +5966,7 @@ data,uf,bioma,n
 2026-12-06,RR,Amazônia,9
 2026-12-06,SE,Caatinga,1
 2026-12-06,SE,Mata Atlântica,1
+2026-12-07,AM,Amazônia,2
 2026-12-07,AP,Amazônia,10
 2026-12-07,BA,Caatinga,48
 2026-12-07,BA,Cerrado,40
@@ -5984,5 +5985,6 @@ data,uf,bioma,n
 2026-12-07,PE,Caatinga,7
 2026-12-07,PI,Caatinga,86
 2026-12-07,PI,Cerrado,29
+2026-12-07,RO,Amazônia,1
 2026-12-07,TO,Amazônia,3
 2026-12-07,TO,Cerrado,8

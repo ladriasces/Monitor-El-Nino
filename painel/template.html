@@ -23,6 +23,7 @@
   --seco: #a8701c; --umido: #1f7a5a; --frio: #2f8a7e; --quente: #c4511f; --fogo: #d4691c;
   --c1: #007a5e; --c2: #b866a8; --c3: #5f5a4f; --c4: #a39d8f; --c5: #c4511f;
   --s1: #f2c94c; --s2: #f2994a; --s3: #d64545; --s0: #3f9c5a;                   /* status oficial: INMET e GDACS */
+  --sec0: #eeeae0; --sec1: #f2c65a; --sec2: #de9a3e; --sec3: #b86a26; --sec4: #874414; --sec5: #55260a;   /* seca (Cemaden): sem seca, fraca … excepcional */
   /* ilustração dos biomas (rodapé e divisória) */
   --bio-v1: #2c6342; --bio-v2: #3f7f52; --bio-v3: #86ad6c; --bio-ol: #8b9a4a; --bio-tr: #6b5140; --bio-seca: #b8904f;
   --bio-cacto: #4d7f5b; --bio-cupim: #a8704a; --bio-agua: #3f8f88; --bio-ave: #fbf9f4; --bio-preto: #1d1f1c; --bio-fundo: #dfe6d2;
@@ -42,6 +43,7 @@
     --seco: #c9913d; --umido: #4fb08a; --frio: #4fa89c; --quente: #d9683a; --fogo: #ee8a3a;
     --c1: #2aa898; --c2: #a85a9a; --c3: #b9b2a3; --c4: #7d776b; --c5: #d9683a;
     --s1: #d9b23c; --s2: #e08a3c; --s3: #e05a5a; --s0: #4cb36c;
+    --sec0: #2a332d; --sec1: #6b5a33; --sec2: #9a6d2a; --sec3: #c98b33; --sec4: #e8b05a; --sec5: #fbe1a6;
     --mar-frio: #3f9c8f; --mar-neutro: #2b3530; --mar-quente: #d9683a; --mar-extremo: #f0a35c; --terra: #3d5240;
     --bio-v1: #2f6847; --bio-v2: #3f7c55; --bio-v3: #6b9660; --bio-ol: #7a8746; --bio-tr: #6a5545; --bio-seca: #9c7a47;
     --bio-cacto: #4b7c5a; --bio-cupim: #8e6142; --bio-agua: #2f7a74; --bio-ave: #e6e2d8; --bio-preto: #0c0f0d; --bio-fundo: #1d2a21;
@@ -56,6 +58,7 @@
   --seco: #c9913d; --umido: #4fb08a; --frio: #4fa89c; --quente: #d9683a; --fogo: #ee8a3a;
   --c1: #2aa898; --c2: #a85a9a; --c3: #b9b2a3; --c4: #7d776b; --c5: #d9683a;
   --s1: #d9b23c; --s2: #e08a3c; --s3: #e05a5a; --s0: #4cb36c;
+  --sec0: #2a332d; --sec1: #6b5a33; --sec2: #9a6d2a; --sec3: #c98b33; --sec4: #e8b05a; --sec5: #fbe1a6;
   --mar-frio: #3f9c8f; --mar-neutro: #2b3530; --mar-quente: #d9683a; --mar-extremo: #f0a35c; --terra: #3d5240;
   --bio-v1: #2f6847; --bio-v2: #3f7c55; --bio-v3: #6b9660; --bio-ol: #7a8746; --bio-tr: #6a5545; --bio-seca: #9c7a47;
   --bio-cacto: #4b7c5a; --bio-cupim: #8e6142; --bio-agua: #2f7a74; --bio-ave: #e6e2d8; --bio-preto: #0c0f0d; --bio-fundo: #1d2a21;
@@ -153,6 +156,16 @@ input[type="search"] { width: 240px; max-width: 100%; }
 .mapa path.feat { stroke: var(--surface); stroke-width: .5; vector-effect: non-scaling-stroke; }
 .mapa path.feat:hover, .mapa path.feat.sel { stroke: var(--ink); stroke-width: 1.6; }
 .mapa path.feat.meu { stroke: var(--ink); stroke-width: 2.4; }
+.mapa.municipios path.feat { stroke-width: .2; }
+.mapa .carregando { padding: 60px 12px; text-align: center; color: var(--muted); }
+.meses-seca { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; font-size: .66rem; text-align: center; color: var(--muted); margin-top: 4px; }
+.meses-seca i { display: block; height: 18px; border-radius: 4px; margin-bottom: 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .07); }
+.barras-seca { display: grid; gap: 6px; font-size: .84rem; }
+.barras-seca > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 4.2rem; gap: 10px; align-items: center; }
+.barras-seca .b { height: 12px; background: var(--bg); border-radius: 0 4px 4px 0; overflow: hidden; }
+.barras-seca .b i { display: block; height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.barras-seca .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.marca-seca { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex: none; margin-right: 6px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
 .mapa path.contorno { fill: none; stroke: var(--ink); stroke-opacity: .35; stroke-width: .8; pointer-events: none; vector-effect: non-scaling-stroke; }
 .mapa path.terra { fill: var(--line); stroke: var(--surface); stroke-width: .5; vector-effect: non-scaling-stroke; }
 .mapa path.pontos { fill: var(--fogo); fill-opacity: .7; pointer-events: none; }
@@ -391,6 +404,7 @@ footer a { color: var(--ink); text-underline-offset: 2px; }
       <button role="tab" data-aba="agora" aria-selected="true">Agora</button>
       <button role="tab" data-aba="oceano" aria-selected="false">O El Niño no oceano</button>
       <button role="tab" data-aba="clima" aria-selected="false">Chuva e temperatura</button>
+      <button role="tab" data-aba="seca" aria-selected="false">Seca e água</button>
       <button role="tab" data-aba="alertas" aria-selected="false">Alertas e queimadas</button>
       <button role="tab" data-aba="mundo" aria-selected="false">Mundo</button>
       <button role="tab" data-aba="noticias" aria-selected="false">Notícias</button>
@@ -487,6 +501,32 @@ footer a { color: var(--ink); text-underline-offset: 2px; }
       <div class="cartao c6">
         <h3 id="tit-ranking-clima"></h3>
         <div class="tabela-wrap"><table id="tab-ranking-clima"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECA E ÁGUA -->
+  <section class="aba" id="aba-seca" hidden>
+    <div class="cab">
+      <h2>Seca e água nos municípios</h2>
+      <p class="lede">Todo mês, o Cemaden classifica cada município pelo <b>Índice Integrado de Seca</b>, que junta a falta de chuva, a umidade do solo e a saúde da vegetação. O mapa mostra a situação dos últimos 3 meses. Clique num município para ver os últimos 12 meses e como é o abastecimento de água dele.</p>
+    </div>
+    <div class="grade">
+      <div class="cartao c8">
+        <div class="cartao-cab"><h3 id="tit-mapa-seca">Seca nos municípios</h3><span class="nota" id="nota-mapa-seca"></span></div>
+        <div class="mapa municipios" id="mapa-seca"></div>
+        <div class="legenda" id="leg-seca"></div>
+      </div>
+      <div class="cartao c4 detalhe" id="det-seca"></div>
+      <div class="cartao c6">
+        <h3 id="tit-classes-seca">Municípios em cada classe</h3>
+        <div class="barras-seca" id="g-classes-seca"></div>
+        <p class="nota" id="nota-classes-seca"></p>
+      </div>
+      <div class="cartao c6">
+        <h3>Estados com mais municípios em seca</h3>
+        <div class="tabela-wrap alta"><table id="tab-seca-uf"></table></div>
+        <p class="nota">Em seca: percentual dos municípios do estado em qualquer classe, de fraca a excepcional. Severa ou pior: número de municípios em seca severa, extrema ou excepcional.</p>
       </div>
     </div>
   </section>
@@ -610,7 +650,9 @@ footer a { color: var(--ink); text-underline-offset: 2px; }
           <li><b>Avisos meteorológicos no mundo:</b> avisos oficiais dos serviços de meteorologia de cada país (por exemplo, o IPMA em Portugal e a AEMET na Espanha), reunidos pela Organização Meteorológica Mundial no <a href="https://severeweather.wmo.int/" target="_blank" rel="noopener noreferrer">WMO Severe Weather Information Centre</a>, que permite a reutilização citando o serviço de cada país. O mapa mostra os avisos severos e extremos em vigor; o nome do serviço aparece em cada país. Os nomes dos avisos ficam como o serviço publicou (às vezes em inglês ou espanhol). Nem todos os países publicam nesse sistema.</li>
           <li><b>Mundo:</b> Global Disaster Alert and Coordination System, GDACS (alertas de desastres; ONU e Comissão Europeia) e Copernicus Climate Change Service, Climate Pulse (temperatura média global do ERA5). Contém informações modificadas do Copernicus Climate Change Service.</li>
           <li><b>Notícias:</b> <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a> (base aberta que monitora notícias do mundo todo; usamos as manchetes em português de veículos brasileiros sobre clima e desastres) e canais RSS oficiais da Agência Brasil (EBC, que autoriza a reprodução com indicação da fonte), da ONU News em português e do Cemaden. A plataforma mostra só a manchete, o veículo, a data e o link para a notícia original. Não reproduz textos nem fotos, e agregadores (como o Google Notícias) não são usados.</li>
-          <li><b>Mapas:</b> IBGE (estados, regiões imediatas e mesorregiões) e Natural Earth (mundo).</li>
+          <li><b>Seca:</b> Centro Nacional de Monitoramento e Alertas de Desastres Naturais (Cemaden), <a href="https://www.gov.br/cemaden/pt-br/assuntos/monitoramento/impactos-seca/monitoramento-de-seca-para-o-brasil" target="_blank" rel="noopener noreferrer">Índice Integrado de Seca (IIS)</a> de cada município, publicado uma vez por mês. O índice junta a falta de chuva, a umidade do solo e a saúde da vegetação. Usamos a escala de 3 meses (IIS-3, a dos boletins do Cemaden) nos últimos 12 meses e a de 6 meses no último mês.</li>
+          <li><b>Abastecimento de água:</b> Agência Nacional de Águas e Saneamento Básico (ANA), <a href="http://atlas.ana.gov.br" target="_blank" rel="noopener noreferrer">Atlas Águas (2021)</a>: índice de segurança hídrica do abastecimento urbano, mananciais e sistemas de cada município, com dados de 2020. Acesso livre com citação da fonte.</li>
+          <li><b>Mapas:</b> IBGE (estados, regiões imediatas, mesorregiões e municípios) e Natural Earth (mundo).</li>
           <li><b>Mapa do Pacífico no topo da página:</b> anomalia diária da temperatura da superfície do mar NOAA OI SST V2 High Resolution, fornecida pelo NOAA PSL, Boulder, Colorado, EUA, em <a href="https://psl.noaa.gov" target="_blank" rel="noopener noreferrer">psl.noaa.gov</a> (média de cada bloco de 1°).</li>
         </ul>
         <h3>Fotos e ilustrações</h3>
@@ -628,12 +670,14 @@ footer a { color: var(--ink); text-underline-offset: 2px; }
           <li><b>Anomalia</b> é a diferença em relação ao normal (média de 1991 a 2020). Na chuva, aparece em % (−50% = metade da chuva normal). Na temperatura, em °C.</li>
           <li>Onde a chuva normal do período é muito pequena (menos de 10 mm em 30 dias ou de 30 mm em 90 dias, comum na estação seca), a diferença em % não é calculada: qualquer chuvisco viraria uma variação enorme.</li>
           <li>Os valores de cada região imediata vêm de um ponto da grade de dados (cerca de 50 km). Não são medições de uma estação no município, e chuvas muito localizadas podem não aparecer.</li>
+          <li><b>Classes de seca do Cemaden:</b> fraca, moderada, severa, extrema e excepcional. O índice olha para os últimos 3 meses: um mês chuvoso não tira o município da seca de uma vez. "Há quanto tempo" conta os meses seguidos, até o último, em alguma classe de seca.</li>
+          <li><b>Segurança hídrica do abastecimento (ANA):</b> vai de mínima a máxima e mede a estrutura do abastecimento da área urbana em 2020 (vulnerabilidade dos mananciais, capacidade de produção e eficiência da rede). Não diz se está faltando água hoje. Uma cidade com segurança alta pode ter rodízio em anos muito secos, e obras feitas depois de 2020 não aparecem.</li>
           <li><b>Focos no mesmo período:</b> para estados e biomas, a média dos anos anteriores considera os meses completos mais a fração do mês atual já decorrida.</li>
         </ul>
         <h3>Limites e responsabilidade</h3>
         <p>Esta é uma plataforma de informação e de educação. Ela <b>não substitui os alertas oficiais</b>. Em situação de risco, siga a Defesa Civil (telefone 199, alertas por SMS no 40199) e o INMET.</p>
         <h3>Atualização</h3>
-        <p>Uma rotina automática no GitHub busca as fontes, recalcula os indicadores e publica o site. Um acionador dispara essa rotina a cada 15 minutos, e cada execução busca só o que está na hora: avisos meteorológicos e notícias, a cada hora; focos de queimada e índices do El Niño, a cada seis horas; temperatura do mar, chuva, temperatura, previsão e desastres no mundo, uma vez por dia, de madrugada, porque essas fontes publicam dados novos no máximo diariamente. A data e a hora de cada fonte aparecem no painel.</p>
+        <p>Uma rotina automática no GitHub busca as fontes, recalcula os indicadores e publica o site. Um acionador dispara essa rotina a cada 15 minutos, e cada execução busca só o que está na hora: avisos meteorológicos e notícias, a cada hora; focos de queimada e índices do El Niño, a cada seis horas; temperatura do mar, chuva, temperatura, previsão e desastres no mundo, uma vez por dia, de madrugada, porque essas fontes publicam dados novos no máximo diariamente. A seca do Cemaden é conferida uma vez por dia e muda quando sai o boletim do mês, em geral por volta do dia 10. O Atlas Águas da ANA é fixo. A data e a hora de cada fonte aparecem no painel.</p>
         <h3 id="privacidade">Privacidade e proteção de dados (LGPD)</h3>
         <p>O Monitor El Niño não tem cadastro, não usa cookies e não guarda dados que identifiquem quem acessa. As visitas são contadas de forma anônima (GoatCounter), e o site é hospedado no GitHub Pages, que registra o endereço IP por segurança. O município escolhido em “Meu lugar” fica só no seu navegador, e a localização não sai do aparelho.</p>
         <p>Responsável: Projeto Meridiano/ASCES-UNITA. Dúvidas, pedidos sobre seus dados ou retirada de manchetes: <a href="mailto:projetomeridianoasces@gmail.com">projetomeridianoasces@gmail.com</a>.</p>
@@ -774,7 +818,7 @@ footer a { color: var(--ink); text-underline-offset: 2px; }
       </svg>
       <figcaption class="biomas-nomes"><span>Amazônia</span><span>Caatinga</span><span>Cerrado</span><span>Pantanal</span><span>Mata Atlântica</span><span>Pampa</span></figcaption>
     </figure>
-    <span>Fontes: NOAA/CPC; NASA Langley Research Center, projeto POWER; <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>; INMET; Programa Queimadas/INPE; Organização Meteorológica Mundial (WMO SWIC) e serviços meteorológicos nacionais; GDACS; Copernicus Climate Change Service (C3S); IBGE; Natural Earth; <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a>; Agência Brasil; ONU News; Cemaden.</span>
+    <span>Fontes: NOAA/CPC; NASA Langley Research Center, projeto POWER; <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>; INMET; Programa Queimadas/INPE; Organização Meteorológica Mundial (WMO SWIC) e serviços meteorológicos nacionais; GDACS; Copernicus Climate Change Service (C3S); Cemaden (seca); ANA (Atlas Águas); IBGE; Natural Earth; <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a>; Agência Brasil; ONU News; Cemaden.</span>
     <span>Elaboração: Projeto Meridiano, ASCES-UNITA.</span>
     <span class="redes">Contato:
       <a href="https://www.instagram.com/ladri_asces/" target="_blank" rel="noopener" aria-label="Instagram do projeto (@ladri_asces)" title="Instagram @ladri_asces"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="ig-2" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285aeb"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#ig-2)"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1.05" fill="#fff"/></svg></a>
@@ -976,7 +1020,7 @@ function definirLugar(ibge, origem = "") {
   try { ibge ? localStorage.setItem("lugar", JSON.stringify(ibge)) : localStorage.removeItem("lugar"); } catch (e) {}
   abrirPainelLugar(false);
   atualizarBotaoLugar();
-  if (LUGAR) { estadoClima.sel = LUGAR.imed; estadoNot.uf = LUGAR.uf; $("#sel-not-uf").value = LUGAR.uf; }
+  if (LUGAR) { estadoClima.sel = LUGAR.imed; estadoSeca.sel = LUGAR.ibge; estadoNot.uf = LUGAR.uf; $("#sel-not-uf").value = LUGAR.uf; }
   try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "meu-lugar-" + (LUGAR ? LUGAR.uf : "limpo"), title: "Meu lugar", event: true }); } catch (e) {}
   rerender();
   avisoLugar(LUGAR ? `Pronto! Mostrando os dados de ${LUGAR.nome} (${LUGAR.uf})${origem}` : "Meu lugar esquecido");
@@ -1144,8 +1188,10 @@ function meuLugar() {
       <span class="barra"><i style="height:${Math.max(2, 46 * (P[0][i] || 0) / maxP)}px"></i></span><span class="mm">${fmtN(P[0][i], 0)} mm</span>
       <span class="tt"><b>${fmtN(P[1][i], 0)}°</b> / ${fmtN(P[2][i], 0)}°</span></div>`).join("")}</div><p class="nota">Chuva prevista (mm) e temperaturas máxima/mínima (°C). <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Dados de previsão: Open-Meteo.com</a> (CC BY 4.0).</p>`;
   }
+  h += `<h3>Seca e água em ${esc(LUGAR.nome)}</h3>${blocoSeca(LUGAR)}<div data-agua></div><button class="btn" type="button" data-ir="seca" style="justify-self:start;margin-top:6px">Ver o mapa da seca →</button>`;
   h += `<h3>Avisos do INMET para a região</h3>` + (avisos.length ? `<div class="lista-alertas">${avisos.map(cartaoAviso).join("")}</div>` : `<p class="muted">Nenhum aviso em vigor para a mesorregião ${esc((MESO.get(LUGAR.meso) || {}).nome || "")} agora.</p>`);
   box.innerHTML = h;
+  preencherAgua(box.querySelector("[data-agua]"), LUGAR);
 }
 function mapaAgora() {
   if (!D.clima) return semDados("#mapa-agora");
@@ -1428,6 +1474,114 @@ function rankingClima(E) {
     lista.map(r => `<tr${LUGAR && LUGAR.imed === r.id ? ' class="destaque"' : ""}><td>${esc(r.nome)}</td><td>${r.uf}</td><td>${fmt(r.v)}</td></tr>`).join("") + "</tbody>";
 }
 
+/* ================================================================ ABA SECA E ÁGUA */
+// Índice Integrado de Seca (Cemaden): 1 excepcional … 5 fraca, 6 sem seca, 0 sem dado.
+// Cada município tem 12 dígitos (um por mês, do mais antigo ao mais recente) na escala de 3 meses.
+const CLASSES_SECA = { 1: "Seca excepcional", 2: "Seca extrema", 3: "Seca severa", 4: "Seca moderada", 5: "Seca fraca", 6: "Sem seca", 0: "Sem dado" };
+const corSeca = c => c >= 1 && c <= 5 ? css(`--sec${6 - c}`) : c === 6 ? css("--sec0") : css("--line-strong");
+const marcaSeca = c => `<i class="marca-seca" style="background:${corSeca(c)}"></i>`;
+const MESES_ABREV = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const MESES_EXT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const mesCurto = m => `${MESES_ABREV[+m.slice(5, 7) - 1]}/${m.slice(2, 4)}`;
+const mesLongo = m => `${MESES_EXT[+m.slice(5, 7) - 1]} de ${m.slice(0, 4)}`;
+// Meses seguidos, até o último, em alguma classe de seca (1 a 5)
+function mesesEmSeca(s) { let n = 0; for (let i = s.length - 1; i >= 0 && +s[i] >= 1 && +s[i] <= 5; i--) n++; return n; }
+const ISH = { 1: "Mínima", 2: "Baixa", 3: "Média", 4: "Alta", 5: "Máxima" };
+const AGUA_UF = new Map();   // Atlas Águas (ANA) por estado, baixado só quando precisa
+const aguaDoEstado = uf => {
+  if (!AGUA_UF.has(uf)) AGUA_UF.set(uf, fetch(`agua/${uf}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+  return AGUA_UF.get(uf);
+};
+
+// Situação de seca de um município (cartão "Meu lugar" e detalhe da aba)
+function blocoSeca(m) {
+  const S = D.seca;
+  if (!S) return `<p class="muted">Os dados de seca não puderam ser carregados agora.</p>`;
+  const s = S.iis3[m.ibge];
+  if (!s || s[11] === "0") return `<p class="muted">O Cemaden não tem dado de seca de ${esc(m.nome)} para ${mesLongo(S.mes)}.</p>`;
+  const atual = +s[11], c6 = +(S.iis6[m.ibge] || 0), dur = mesesEmSeca(s);
+  return `<div class="linhas">
+      <div><span>Últimos 3 meses (${mesCurto(S.mes)})</span><span>${marcaSeca(atual)}${CLASSES_SECA[atual]}</span></div>
+      ${c6 ? `<div><span>Nos últimos 6 meses</span><span>${marcaSeca(c6)}${CLASSES_SECA[c6]}</span></div>` : ""}
+      ${dur ? `<div><span>Há quanto tempo</span><span>${dur >= 12 ? "12 meses ou mais" : dur === 1 ? "desde este mês" : `${dur} meses seguidos`}</span></div>` : ""}
+    </div>
+    <div class="meses-seca" role="list" aria-label="Seca nos últimos 12 meses">${S.meses.map((mes, i) => `<span role="listitem" title="${mesCurto(mes)}: ${CLASSES_SECA[+s[i]]}" aria-label="${mesCurto(mes)}: ${CLASSES_SECA[+s[i]]}"><i style="background:${corSeca(+s[i])}"></i>${MESES_ABREV[+mes.slice(5, 7) - 1]}</span>`).join("")}</div>
+    <p class="nota">Índice Integrado de Seca (IIS) do <a href="${urlSegura(S.pagina)}" target="_blank" rel="noopener noreferrer">Cemaden</a>, que junta falta de chuva, umidade do solo e saúde da vegetação. Sai uma vez por mês.</p>`;
+}
+// Abastecimento de água (Atlas Águas, ANA): preenchido depois, quando o arquivo do estado chega
+function preencherAgua(alvo, m) {
+  if (!alvo) return;
+  alvo.innerHTML = `<p class="muted">Carregando os dados do abastecimento…</p>`;
+  aguaDoEstado(m.uf).then(A => {
+    const a = A && A[m.ibge];
+    if (!a) { alvo.innerHTML = `<p class="muted">Sem dados do Atlas Águas para ${esc(m.nome)}.</p>`; return; }
+    const [ish, manancial, sistema, cobertura, operador, , , mananciais] = a;
+    alvo.innerHTML = `<div class="linhas">
+        <div><span>Segurança hídrica do abastecimento</span><span>${ISH[ish] || "—"}</span></div>
+        ${manancial ? `<div><span>Manancial</span><span>${esc(manancial)}</span></div>` : ""}
+        ${sistema ? `<div><span>Sistema produtor</span><span>${esc(sistema)}</span></div>` : ""}
+        ${cobertura != null ? `<div><span>Cobertura da rede de água</span><span>${cobertura.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</span></div>` : ""}
+      </div>
+      ${mananciais ? `<p class="nota" style="margin-top:6px">Abastecido por: ${esc(mananciais)}.${operador ? ` Operação: ${esc(operador)}.` : ""}</p>` : ""}
+      <p class="nota" style="margin-top:4px">ANA, <a href="http://atlas.ana.gov.br" target="_blank" rel="noopener noreferrer">Atlas Águas</a> (2021, dados de 2020). Mede a estrutura do abastecimento da área urbana (mananciais, produção e rede), e não se está faltando água agora.</p>`;
+  });
+}
+
+let MALHA_MUN = null;   // malha dos municípios (docs/geo/municipios.json), baixada só quando a aba abre
+async function malhaMunicipios() {
+  if (MALHA_MUN) return MALHA_MUN;
+  const j = await fetch("geo/municipios.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!j) return null;
+  const k = j.escala;
+  // Cada anel: primeiro ponto em centésimos de grau e os seguintes como diferença do anterior
+  const anel = a => { const pts = []; let x = a[0], y = a[1]; pts.push([x / k, y / k]); for (let i = 2; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; pts.push([x / k, y / k]); } return pts; };
+  MALHA_MUN = { type: "FeatureCollection", features: j.municipios.map(([id, pol]) => ({ type: "Feature", properties: { id }, geometry: { type: "MultiPolygon", coordinates: pol.map(an => an.map(anel)) } })) };
+  return MALHA_MUN;
+}
+const estadoSeca = { sel: null };
+function tipSeca(id, s) {
+  const m = MUN_IDX.get(id);
+  if (!m) return null;
+  const c = s ? +s[11] : 0, dur = s ? mesesEmSeca(s) : 0;
+  return `<b>${esc(m.nome)} (${m.uf})</b>` + linhaTip(corSeca(c), CLASSES_SECA[c], "") + (dur > 1 ? linhaTip(null, "Meses seguidos em seca", dur >= 12 ? "12 ou mais" : dur) : "");
+}
+function detalheSeca() {
+  const box = $("#det-seca"), m = estadoSeca.sel && MUN_IDX.get(estadoSeca.sel);
+  if (!m) { box.innerHTML = `<h3>Seu município</h3><p class="muted">Clique num município no mapa${CELULAR.matches ? "" : " ou passe o mouse sobre ele"}. Se você escolher seu lugar no topo da página, ele aparece aqui.</p>`; return; }
+  box.innerHTML = `<div><div class="nome">${esc(m.nome)} (${m.uf})</div><div class="muted">${esc(UFS[m.uf])}</div></div>
+    <h3>Seca</h3>${blocoSeca(m)}<h3>Abastecimento de água</h3><div data-agua></div>`;
+  preencherAgua(box.querySelector("[data-agua]"), m);
+}
+async function seca() {
+  const S = D.seca;
+  if (!S) { ["#mapa-seca", "#det-seca", "#g-classes-seca", "#tab-seca-uf"].forEach(x => semDados(x)); return; }
+  if (!estadoSeca.sel && LUGAR) estadoSeca.sel = LUGAR.ibge;
+  $("#tit-mapa-seca").textContent = `Seca nos municípios em ${mesLongo(S.mes)}`;
+  $("#nota-mapa-seca").textContent = "IIS-3 · Cemaden";
+  $("#leg-seca").innerHTML = `<div>Índice Integrado de Seca, últimos 3 meses</div><div class="chips">${[6, 5, 4, 3, 2, 1].map(c => `<span class="chip"><i style="background:${corSeca(c)};box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)"></i>${CLASSES_SECA[c]}</span>`).join("")}<span class="chip"><i style="background:var(--line-strong)"></i>Sem dado</span></div><p class="nota" style="margin-top:6px">Cada município recebe uma classe para a área toda, calculada pelo Cemaden. Partes dele podem estar em seca mais intensa: o <a href="${urlSegura(S.pagina)}" target="_blank" rel="noopener noreferrer">boletim do mês</a> mostra o mapa detalhado.</p>`;
+  // Municípios em cada classe no último mês
+  const atual = MUNS.map(m => { const s = S.iis3[m.ibge]; return { m, c: s ? +s[11] : 0 }; });
+  const tot = atual.filter(x => x.c).length, emSeca = atual.filter(x => x.c >= 1 && x.c <= 5).length;
+  const cont = c => atual.filter(x => x.c === c).length, maxC = d3.max([1, 2, 3, 4, 5, 6], cont);
+  $("#tit-classes-seca").textContent = `Municípios em cada classe em ${mesLongo(S.mes)}`;
+  $("#g-classes-seca").innerHTML = [1, 2, 3, 4, 5, 6].map(c => `<div><span>${marcaSeca(c)}${CLASSES_SECA[c]}</span><span class="b"><i style="width:${100 * cont(c) / maxC}%;background:${corSeca(c)}"></i></span><span class="v">${fmtInt.format(cont(c))}</span></div>`).join("");
+  $("#nota-classes-seca").textContent = `${fmtInt.format(emSeca)} de ${fmtInt.format(tot)} municípios (${fmtP(100 * emSeca / tot, 1)}) com alguma seca.`;
+  // Estados, do maior para o menor percentual de municípios em seca
+  const porUF = d3.rollups(atual.filter(x => x.c), v => ({ n: v.length, seca: v.filter(x => x.c <= 5).length, grave: v.filter(x => x.c <= 3).length }), x => x.m.uf)
+    .map(([uf, o]) => ({ uf, ...o, p: 100 * o.seca / o.n })).sort((a, b) => b.p - a.p || b.grave - a.grave);
+  $("#tab-seca-uf").innerHTML = `<thead><tr><th>Estado</th><th>Em seca</th><th>Severa ou pior</th></tr></thead><tbody>` +
+    porUF.map(r => `<tr${LUGAR && LUGAR.uf === r.uf ? ' class="destaque"' : ""}><td>${esc(UFS[r.uf])}</td><td>${fmtP(r.p)} <span class="muted" style="font-weight:400">(${fmtInt.format(r.seca)} de ${fmtInt.format(r.n)})</span></td><td>${fmtInt.format(r.grave)}</td></tr>`).join("") + "</tbody>";
+  detalheSeca();
+  if (!MALHA_MUN) $("#mapa-seca").innerHTML = `<div class="carregando">Carregando o mapa dos 5.570 municípios…</div>`;
+  const geo = await malhaMunicipios();
+  if (!geo) return semDados("#mapa-seca", "O mapa dos municípios não pôde ser carregado agora. Tente de novo mais tarde.");
+  const r = desenhaMapa("#mapa-seca", geo, {
+    W: 900, H: 820, getObj: id => S.iis3[id], cor: s => corSeca(+s[11]), tip: tipSeca, contorno: UF_CONTORNO,
+    destaque: LUGAR && LUGAR.ibge, onClick: id => { estadoSeca.sel = id; detalheSeca(); },
+  });
+  if (estadoSeca.sel) r.feats.classed("sel", f => f.properties.id === estadoSeca.sel);
+}
+
 /* ================================================================ ABA ALERTAS E QUEIMADAS */
 const NOME_SEV = { 1: "Perigo potencial", 2: "Perigo", 3: "Grande perigo" };
 function cartaoAviso(a) {
@@ -1689,7 +1843,7 @@ document.addEventListener("click", ev => {
   const gps = ev.target.closest('[data-acao="gps"]'); if (gps) usarLocalizacao(gps);
 });
 
-const RENDER = { agora, oceano, clima, alertas, mundo, noticias, sobre: () => {} };
+const RENDER = { agora, oceano, clima, seca, alertas, mundo, noticias, sobre: () => {} };
 const feitos = new Set();
 let abaAtual = "agora", ultimaAba = "agora";   // ultimaAba: para onde "Voltar ao painel" leva
 function abrir(aba, render = true) {
@@ -1727,7 +1881,7 @@ new MutationObserver(rerender).observe(document.documentElement, { attributes: t
 const VERSAO = Math.floor(Date.now() / 36e5);   // renova o cache do navegador a cada hora
 let CARREGADO = false;
 async function carregar() {
-  const nomes = ["enso", "pacifico", "clima", "focos", "avisos", "mundo", "swic", "noticias", "atualizacao"];
+  const nomes = ["enso", "pacifico", "clima", "focos", "avisos", "mundo", "swic", "noticias", "seca", "atualizacao"];
   await Promise.all(nomes.map(n => fetch(`dados/${n}.json?v=${VERSAO}`).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { D[n] = j; })));
   CARREGADO = true;
   if (LUGAR) estadoClima.sel = LUGAR.imed;

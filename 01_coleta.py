@@ -16,6 +16,7 @@ Fontes:
   mundo     GDACS (desastres) e Copernicus Climate Pulse (temperatura média global diária, ERA5)
   swic      OMM, Severe Weather Information Centre: avisos meteorológicos oficiais de cada país
   noticias  GDELT (manchetes de veículos brasileiros) e RSS oficiais (Agência Brasil, ONU News, Cemaden)
+  seca      Cemaden: Índice Integrado de Seca (IIS) de cada município, publicado uma vez por mês (planilha)
 
 Boas práticas com as fontes: identificação honesta (User-Agent do LADRI) e os intervalos que os
 robots.txt pedem (GDACS: 1 acesso por minuto e só entre 04h00 e 06h45 UTC; Agência Brasil: 10 s).
@@ -188,6 +189,48 @@ def swic() -> None:
     baixar(f"{base}/wmo_member.json", RAW / "mundo" / "swic_membros.json", timeout=60)
 
 
+# ---------------------------------------------------------------- seca (Cemaden)
+CEMADEN_SECA = ("https://www.gov.br/cemaden/pt-br/assuntos/monitoramento/impactos-seca/"
+                "monitoramento-de-seca-para-o-brasil")
+MESES = {"janeiro": 1, "fevereiro": 2, "marco": 3, "março": 3, "abril": 4, "maio": 5, "junho": 6, "julho": 7,
+         "agosto": 8, "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12}
+
+
+def seca() -> None:
+    """Cemaden: planilha mensal do Índice Integrado de Seca (IIS) por município. A página de cada mês
+    traz o link da planilha, cujo nome muda (já apareceu com o prefixo "copy_of_"); por isso o link é
+    procurado na página. Só baixa a planilha (cerca de 3 MB) quando sai um mês novo; nos outros dias
+    registra que o mês publicado continua o mesmo."""
+    pasta = RAW / "seca"
+    pasta.mkdir(parents=True, exist_ok=True)
+    lista = baixar(CEMADEN_SECA, timeout=90).decode("utf-8", "replace")
+    paginas = {}
+    for url, mes, ano in re.findall(r'href="(https://www\.gov\.br/cemaden/[^"#?]*monitoramento-de-secas-e-impactos-no-brasil'
+                                    r'-2013-([a-zç]+)-(\d{4}))"', lista):
+        if mes in MESES:
+            paginas[f"{ano}-{MESES[mes]:02d}"] = url
+    if not paginas:
+        raise RuntimeError("nenhuma página mensal encontrada na lista do Cemaden")
+    mes = max(paginas)
+    publicado = SAIDA / "seca.json"
+    if publicado.exists() and ler_json(publicado).get("mes") == mes:
+        gravar_json({"mes": mes, "pagina": paginas[mes], "novo": False}, pasta / "meta.json", compacto=False)
+        print(f"   {mes}: mesmo mês já publicado")
+        return
+    pag = baixar(paginas[mes], timeout=90).decode("utf-8", "replace")
+    a, m = mes.split("-")
+    links = sorted(set(re.findall(rf'href="([^"]*?/(?:copy_of_)?IIS_Brasil_{a}_{m}\.xlsx)(?:/view)?"', pag)),
+                   key=lambda u: "copy_of_" in u)   # o arquivo sem "copy_of_" primeiro
+    if not links:
+        raise RuntimeError(f"planilha do IIS de {mes} não encontrada em {paginas[mes]}")
+    url = links[0] if links[0].startswith("http") else "https://www.gov.br" + links[0]
+    conteudo = baixar(url + "/@@download/file", pasta / "iis.xlsx", timeout=180)
+    if not conteudo.startswith(b"PK"):
+        raise RuntimeError(f"o arquivo baixado de {url} não é uma planilha")
+    gravar_json({"mes": mes, "pagina": paginas[mes], "planilha": url, "novo": True}, pasta / "meta.json", compacto=False)
+    print(f"   {mes}: planilha nova ({len(conteudo) / 1e6:.1f} MB)")
+
+
 # ---------------------------------------------------------------- notícias
 # RSS oficiais de publicadores que autorizam a reprodução com indicação da fonte. (O Google Notícias
 # não é usado: os termos dele proíbem exibir o conteúdo publicamente e o robots.txt bloqueia o RSS.)
@@ -272,9 +315,9 @@ def noticias(horas: int = GDELT_HORAS) -> None:
 # O GitHub não garante o horário das execuções agendadas: em horários de muito uso ele atrasa ou pula
 # execuções (de 12 a 15/11/2026 rodaram de 2 a 5 das 24 agendadas por dia). Por isso a rotina tenta
 # rodar a cada 15 minutos e cada execução decide o que buscar pela idade dos dados já publicados.
-ORDEM_BLOCOS = ["enso", "pacifico", "clima", "focos", "avisos", "mundo", "swic", "noticias"]   # a do 02_tratamento
+ORDEM_BLOCOS = ["enso", "pacifico", "clima", "focos", "avisos", "mundo", "swic", "noticias", "seca"]   # a do 02_tratamento
 FONTES_DO_BLOCO = {"clima": ["clima", "previsao"]}   # os demais blocos usam a fonte de mesmo nome
-DIARIOS = {"pacifico", "clima", "mundo"}               # fontes que publicam dados novos no máximo uma vez por dia
+DIARIOS = {"pacifico", "clima", "mundo", "seca"}       # conferidas uma vez por dia (a seca do Cemaden sai uma vez por mês)
 INTERVALO = {"avisos": timedelta(minutes=50), "swic": timedelta(minutes=50), "noticias": timedelta(minutes=50),
              "focos": timedelta(hours=5, minutes=50),
              # o NOAA publica o Niño semanal às segundas e o ONI no início do mês, em horário dos EUA: conferir
@@ -286,7 +329,8 @@ REPETIR_DIARIO = timedelta(minutes=55)   # um bloco diário que falhou é tentad
 def plano(completo: bool = False, t: datetime | None = None) -> list[str]:
     """Blocos que estão na hora de atualizar, pela última tentativa de cada um (docs/dados/atualizacao.json):
     - avisos do INMET e da OMM e notícias: a cada hora;  focos do INPE e índices do El Niño: a cada 6 horas;
-    - Pacífico, chuva e temperatura: uma vez por dia, a partir das 04h UTC (01h em Brasília);
+    - Pacífico, chuva e temperatura, e a seca do Cemaden (que sai uma vez por mês): uma vez por dia, a partir
+      das 04h UTC (01h em Brasília);
     - mundo: uma vez por dia, dentro do horário que o GDACS pede.
     completo=True (execução manual ou envio de código): todos, menos o mundo fora do horário do GDACS."""
     t = (t or datetime.now(timezone.utc)).astimezone(timezone.utc)
@@ -317,7 +361,7 @@ def plano(completo: bool = False, t: datetime | None = None) -> list[str]:
 
 # ---------------------------------------------------------------- execução
 FONTES = {"enso": enso, "pacifico": pacifico, "clima": clima, "previsao": previsao, "avisos": avisos, "focos": focos, "mundo": mundo,
-          "swic": swic, "noticias": noticias}
+          "swic": swic, "noticias": noticias, "seca": seca}
 
 
 def main(fontes: list[str], gdelt_horas: int = GDELT_HORAS) -> None:

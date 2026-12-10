@@ -15,6 +15,8 @@ Blocos (cada um gera docs/dados/<bloco>.json):
   mundo     desastres do GDACS e temperatura média global diária
   swic      avisos meteorológicos oficiais graves por país (OMM)
   noticias  manchetes dos últimos 14 dias, com temas, estados e regiões
+  seca      Índice Integrado de Seca (Cemaden) de cada município: classe dos últimos 12 meses (escala de 3 meses)
+            e do último mês na escala de 6 meses
 
 Se a coleta de uma fonte falhou, ou o bloco dá erro, o JSON anterior é mantido e o site mostra a data
 da última atualização bem-sucedida (docs/dados/atualizacao.json).
@@ -755,10 +757,46 @@ def bloco_noticias() -> dict:
 
 # ================================================================ execução
 # Bloco -> (função, fontes da coleta de que ele depende)
+# ---------------------------------------------------------------- seca (Cemaden)
+CLASSES_IIS = {1: "Seca excepcional", 2: "Seca extrema", 3: "Seca severa", 4: "Seca moderada", 5: "Seca fraca", 6: "Sem seca"}
+
+
+def bloco_seca() -> dict:
+    """Índice Integrado de Seca (IIS) do Cemaden por município. Classes: 1 excepcional, 2 extrema, 3 severa,
+    4 moderada, 5 fraca, 6 sem seca; 0 = sem dado. Cada município tem uma sequência de 12 dígitos, um por mês
+    (do mais antigo ao mais recente), na escala de 3 meses (IIS-3, a dos boletins do Cemaden), e o dígito do
+    último mês na escala de 6 meses (IIS-6). Se não saiu mês novo, mantém o JSON publicado."""
+    meta = ler_json(RAW / "seca" / "meta.json")
+    if not meta.get("novo"):
+        anterior = ler_json(SAIDA / "seca.json")
+        anterior["conferido"] = agora().isoformat(timespec="minutes")
+        return anterior
+    d = pd.read_excel(RAW / "seca" / "iis.xlsx", sheet_name="IIS", dtype=str)
+    d = d[d.CD_MUN.astype(str).str.fullmatch(r"\d{7}")].set_index("CD_MUN")
+    meses = sorted(c[5:] for c in d.columns if re.fullmatch(r"IIS3_\d{4}_\d{2}", c))[-12:]
+    ultimo = meses[-1]
+    if ultimo.replace("_", "-") != meta["mes"]:
+        raise RuntimeError(f"a planilha vai até {ultimo}, mas a página é de {meta['mes']}")
+    if f"IIS6_{ultimo}" not in d.columns or len(d) < 5500:
+        raise RuntimeError(f"planilha do IIS inesperada: {len(d)} municípios, colunas {list(d.columns)[-4:]}")
+
+    def digito(v) -> str:
+        v = str(v).strip().split(".")[0]
+        return v if v in {"1", "2", "3", "4", "5", "6"} else "0"
+
+    iis3 = {cd: "".join(digito(v) for v in linha) for cd, linha in d[[f"IIS3_{m}" for m in meses]].iterrows()}
+    iis6 = {cd: digito(v) for cd, v in d[f"IIS6_{ultimo}"].items()}
+    atual = pd.Series({cd: int(s[-1]) for cd, s in iis3.items()})
+    return {"mes": meta["mes"], "meses": [m.replace("_", "-") for m in meses], "pagina": meta["pagina"],
+            "planilha": meta.get("planilha"), "conferido": agora().isoformat(timespec="minutes"),
+            "contagem": {str(k): int(v) for k, v in atual.value_counts().sort_index().items()},
+            "iis3": iis3, "iis6": iis6}
+
+
 BLOCOS = {"enso": (bloco_enso, ["enso"]), "pacifico": (bloco_pacifico, ["pacifico"]),
           "clima": (bloco_clima, ["clima", "previsao"]),
           "focos": (bloco_focos, ["focos"]), "avisos": (bloco_avisos, ["avisos"]), "mundo": (bloco_mundo, ["mundo"]),
-          "swic": (bloco_swic, ["swic"]), "noticias": (bloco_noticias, ["noticias"])}
+          "swic": (bloco_swic, ["swic"]), "noticias": (bloco_noticias, ["noticias"]), "seca": (bloco_seca, ["seca"])}
 
 
 def main(blocos: list[str]) -> None:

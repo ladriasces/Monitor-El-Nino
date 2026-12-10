@@ -6,7 +6,7 @@
 #   Em cada execução, o primeiro job ("plano") decide, pela idade dos dados já publicados, o que está
 #   na hora (01_coleta.py --plano):
 #     avisos do INMET e da OMM e notícias: a cada hora; focos do INPE e índices do El Niño: a cada 6 horas;
-#     Pacífico, chuva, temperatura e previsão: uma vez por dia, a partir das 04h UTC (01h em Brasília);
+#     Pacífico, chuva, temperatura, previsão e seca do Cemaden: uma vez por dia, a partir das 04h UTC (01h em Brasília);
 #     mundo (GDACS e Copernicus): uma vez por dia, só entre 04h00 e 06h45 UTC, o horário que o robots.txt
 #     do GDACS pede.
 #   Se nada estiver na hora, a execução termina ali, sem publicar.
@@ -103,7 +103,7 @@ jobs:
       - name: Recuperar os dados publicados
         run: |
           mkdir -p docs/dados/serie
-          for f in enso pacifico clima focos avisos mundo swic noticias atualizacao; do
+          for f in enso pacifico clima focos avisos mundo swic noticias seca atualizacao; do
             curl -sfL "$SITE/dados/$f.json" -o "docs/dados/$f.json" || rm -f "docs/dados/$f.json"
           done
           for uf in AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO; do

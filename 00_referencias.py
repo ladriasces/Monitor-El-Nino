@@ -3,15 +3,17 @@
 Roda no computador do LADRI (precisa do geopandas: pip install geopandas); o resultado vai para o repositório.
 
   python 00_referencias.py                 # tudo o que ainda não existe
-  python 00_referencias.py --refazer focos # refaz uma etapa (malhas|locais|normais|focos)
+  python 00_referencias.py --refazer focos # refaz uma etapa (malhas|locais|normais|focos|agua)
 
 Etapas:
-  malhas  IBGE (estados, regiões imediatas, mesorregiões) e Natural Earth (mundo) -> data/raw/geo/
+  malhas  IBGE (estados, regiões imediatas, mesorregiões e municípios) e Natural Earth (mundo) -> data/raw/geo/
   locais  municípios, regiões imediatas (com centroide) e mesorregiões -> data/ref/*.csv
   normais NASA POWER, normais climatológicas 1991–2020 (chuva e temperatura) por região imediata e
           pelos pontos extras de data/ref/pontos_extras.csv (sempre completa os que faltarem)
   focos   INPE, focos de queimada do satélite de referência (AQUA_M-T): 2003–2025 (arquivos anuais)
           e o ano corrente (arquivos mensais) -> data/ref/focos_*.csv
+  agua    ANA, Atlas Águas (2021): segurança hídrica do abastecimento urbano, mananciais e sistemas de
+          cada município -> data/ref/atlas_aguas.csv (retrato de 2020/2021; a ANA não prevê atualização)
 """
 from __future__ import annotations
 
@@ -34,9 +36,10 @@ SAT_REF = "AQUA_M-T"
 
 # ---------------------------------------------------------------- malhas
 def malhas() -> None:
-    """Baixa as malhas do IBGE (estados, regiões imediatas, mesorregiões) e o mapa-múndi (Natural Earth)."""
+    """Baixa as malhas do IBGE (estados, regiões imediatas, mesorregiões e municípios) e o mapa-múndi (Natural Earth)."""
     fmt = "formato=application/vnd.geo+json&qualidade=minima"
-    for nome, intra in [("br_uf", "UF"), ("br_imediatas", "regiao-imediata"), ("br_meso", "mesorregiao")]:
+    for nome, intra in [("br_uf", "UF"), ("br_imediatas", "regiao-imediata"), ("br_meso", "mesorregiao"),
+                        ("br_municipios", "municipio")]:
         baixar(f"{IBGE}/v3/malhas/paises/BR?intrarregiao={intra}&{fmt}", GEO / f"{nome}.geojson", cache=True, timeout=180)
     baixar("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson",
            GEO / "mundo.geojson", cache=True)
@@ -167,9 +170,57 @@ def focos() -> None:
     print("Focos: ok")
 
 
+# ---------------------------------------------------------------- água (ANA)
+ATLAS = "https://metadados.snirh.gov.br/geonetwork/srv/api/records/d77a2d01-0578-4c71-a57e-87f5c565aacf/attachments"
+NIVEL_ISH = {"Mínima": 1, "Baixa": 2, "Média": 3, "Alta": 4, "Máxima": 5}
+
+
+def _planilha_atlas(nome: str, **kw) -> pd.DataFrame:
+    """Lê uma planilha do Atlas Águas (o cabeçalho está na 3ª linha) com o código do IBGE como texto."""
+    conteudo = baixar(f"{ATLAS}/{nome}", RAW / "agua" / nome, cache=True, timeout=180)
+    d = pd.read_excel(io.BytesIO(conteudo), header=2, dtype=str, **kw)
+    d.columns = [" ".join(str(c).split()) for c in d.columns]
+    d = d.rename(columns={"Código IBGE": "ibge"}).dropna(subset=["ibge"])
+    return d[d.ibge.str.fullmatch(r"\d{7}")]
+
+
+def agua() -> None:
+    """ANA, Atlas Águas (2021): índice de segurança hídrica do abastecimento urbano (ISH-U) e os mananciais
+    e sistemas de cada município. Acesso livre com citação da fonte (catálogo de metadados do SNIRH)."""
+    ind = _planilha_atlas("AtlasAguas_Indicadores_SegurancaHidrica.xlsx", sheet_name="Indicadores_ISH_metadados")
+    man = _planilha_atlas("AtlasAguas_MananciaisSistemas.xlsx")
+    ish = "Índice de Segurança Hídrica do Abastecimento Urbano (ISH-U)"
+    sem_traco = lambda v: None if pd.isna(v) or str(v).strip() in ("", "-") else " ".join(str(v).split())   # noqa: E731
+    manancial = {"Manancial Não Vulnerável": "Não vulnerável", "Manancial com Baixa Vulnerabilidade": "Baixa vulnerabilidade",
+                 "Manancial com Média Vulnerabilidade": "Média vulnerabilidade",
+                 "Manancial com Alta Vulnerabilidade": "Alta vulnerabilidade"}
+    sistema = {"satisfatório": "Satisfatório", "adequação do sistema": "Precisa de adequação",
+               "ampliação do sistema": "Precisa de ampliação"}
+    t = pd.DataFrame({
+        "ibge": ind.ibge,
+        "ish": ind[ish].map(NIVEL_ISH),
+        "manancial": ind["Classificação Manancial"].map(sem_traco).map(manancial),
+        "sistema": ind["Classificação Sistema Produtor"].map(sem_traco).str.lower().map(sistema),
+        "cobertura": pd.to_numeric(ind["Cobertura"], errors="coerce").round(1),
+    }).merge(pd.DataFrame({
+        "ibge": man.ibge,
+        "operador": man["Operador Oficial"].map(sem_traco),
+        "tipo_operador": man["Tipo Operador"].map(sem_traco),
+        "sistemas": man["Sistema(s) Produtor(es)"].map(sem_traco),
+        "mananciais": man["Manancial(is) de Abastecimento"].map(sem_traco),
+        "tipo_manancial": man["Tipo Manancial(is)"].map(sem_traco),
+    }), on="ibge", how="outer")
+    if len(t) < 5500 or t.ish.isna().sum() > 10:
+        raise RuntimeError(f"Atlas Águas inesperado: {len(t)} municípios, {t.ish.isna().sum()} sem ISH-U")
+    t["ish"] = t.ish.astype("Int64")
+    t.sort_values("ibge").to_csv(REF / "atlas_aguas.csv", index=False)
+    print(f"Atlas Águas: {len(t)} municípios")
+
+
 # Cada etapa e o arquivo que indica que ela já foi feita (só roda de novo com --refazer)
-ETAPAS = {"malhas": (malhas, GEO / "mundo.geojson"), "locais": (locais, REF / "mesorregioes.csv"),
-          "normais": (normais, REF / "normais_power.csv"), "focos": (focos, REF / "focos_ref_diario.csv")}
+ETAPAS = {"malhas": (malhas, GEO / "br_municipios.geojson"), "locais": (locais, REF / "mesorregioes.csv"),
+          "normais": (normais, REF / "normais_power.csv"), "focos": (focos, REF / "focos_ref_diario.csv"),
+          "agua": (agua, REF / "atlas_aguas.csv")}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Tabelas de referência da plataforma El Niño.")

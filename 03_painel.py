@@ -6,7 +6,10 @@
 O HTML leva embutido só o que é fixo: as malhas dos mapas (estados, regiões imediatas, mesorregiões e
 mundo), a lista de municípios (para a busca do "Meu lugar") e o logo. Os dados de cada dia ficam em
 docs/dados/*.json, que o site lê ao abrir. Por isso este script só precisa rodar quando o visual
-(template) mudar. Gera também a imagem de prévia para as redes sociais (docs/img/previa.jpg).
+(template) mudar. Gera também a imagem de prévia para as redes sociais (docs/img/previa.jpg) e dois
+conjuntos de arquivos fixos que o site só baixa quando precisa:
+  docs/geo/municipios.json  malha dos 5.570 municípios (mapa de seca), em coordenadas inteiras e diferenças
+  docs/agua/<UF>.json       Atlas Águas da ANA por município (data/ref/atlas_aguas.csv), um arquivo por estado
 Precisa de geopandas, pillow, fonttools e brotli; o GitHub Actions não usa este script.
 """
 from __future__ import annotations
@@ -30,8 +33,8 @@ GEO = RAW / "geo"   # malhas baixadas pelo 00_referencias.py
 # Versão fixa do script do GoatCounter, com o hash publicado (SRI): se o arquivo mudar, o navegador não o executa
 SRI_GOATCOUNTER = "sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"
 GOATCOUNTER = "ladri"   # contador anônimo de acessos (o mesmo do painel Eleições 2026; o endereço do site separa os dois)
-REPO = "https://github.com/ladriasces/Monitor-El-Nino"
-SITE = "https://ladriasces.github.io/Monitor-El-Nino/"
+REPO = "https://github.com/projetomeridiano/Monitor-El-Nino"
+SITE = "https://projetomeridiano.github.io/Monitor-El-Nino/"
 DESCRICAO = ("Acompanhe o El Niño, a chuva, o calor, as queimadas, os alertas e as notícias sobre o clima no "
              "Brasil e no mundo, com dados abertos de fontes oficiais. Projeto Meridiano · ASCES-UNITA.")
 
@@ -64,6 +67,56 @@ def geo_compacto(gdf: gpd.GeoDataFrame, tolerancia: float, casas: int = 3) -> di
     for f in gj["features"]:
         f["geometry"]["coordinates"] = arred(f["geometry"]["coordinates"])
     return gj
+
+
+def malha_municipios(tolerancia: float = 0.012) -> None:
+    """Malha dos municípios para o mapa de seca, num formato enxuto (cerca de 0,7 MB, 0,2 MB comprimido):
+    cada anel é uma lista de inteiros, o primeiro ponto em centésimos de grau e os seguintes como diferença
+    em relação ao anterior. O site converte de volta para GeoJSON. Municípios muito pequenos, que sumiriam
+    na simplificação, ficam com o contorno original."""
+    m = gpd.read_file(GEO / "br_municipios.geojson")
+    simpl = shapely.set_precision(m.geometry.simplify(tolerancia, preserve_topology=True).values, 0.01)
+    vazios = shapely.is_empty(simpl)
+    simpl[vazios] = m.geometry.values[vazios]
+    feicoes = []
+    for cod, g in zip(m.codarea.astype(str), simpl):
+        g = sentido_d3(g)
+        poligonos = []
+        for pg in ([g] if isinstance(g, Polygon) else list(g.geoms)):
+            aneis = []
+            for anel in [pg.exterior, *pg.interiors]:
+                pts = [(round(x * 100), round(y * 100)) for x, y in anel.coords]
+                plano = list(pts[0])
+                for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                    plano += [x1 - x0, y1 - y0]
+                aneis.append(plano)
+            poligonos.append(aneis)
+        feicoes.append([cod, poligonos])
+    destino = RAIZ / "docs" / "geo" / "municipios.json"
+    destino.parent.mkdir(exist_ok=True)
+    destino.write_text(json.dumps({"escala": 100, "municipios": feicoes}, separators=(",", ":")), encoding="utf-8", newline="\n")
+    print(f"docs/geo/municipios.json gerado: {destino.stat().st_size / 1e6:.2f} MB ({len(feicoes)} municípios)")
+
+
+def agua_por_uf() -> None:
+    """Atlas Águas (ANA, 2021) de cada município, um arquivo por estado: [ISH-U (1 mínima a 5 máxima),
+    vulnerabilidade do manancial, situação do sistema produtor, cobertura da rede (%), operador, tipo de
+    operador, sistemas produtores, mananciais, tipo de manancial]."""
+    t = pd.read_csv(REF / "atlas_aguas.csv", dtype=str, keep_default_na=False)
+    uf = pd.read_csv(REF / "municipios.csv", dtype=str).set_index("ibge").uf
+    t["uf"] = t.ibge.map(uf)
+    if t.uf.isna().any():
+        raise RuntimeError(f"Atlas Águas com municípios fora da lista do IBGE: {list(t.ibge[t.uf.isna()])[:5]}")
+    campos = ["ish", "manancial", "sistema", "cobertura", "operador", "tipo_operador", "sistemas", "mananciais", "tipo_manancial"]
+    pasta = RAIZ / "docs" / "agua"
+    pasta.mkdir(exist_ok=True)
+    for sigla, grupo in t.groupby("uf"):
+        dados = {r.ibge: [int(r.ish) if r.ish else None, *[getattr(r, c) or None for c in campos[1:3]],
+                          float(r.cobertura) if r.cobertura else None, *[getattr(r, c) or None for c in campos[4:]]]
+                 for r in grupo.itertuples()}
+        (pasta / f"{sigla}.json").write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")),
+                                             encoding="utf-8", newline="\n")
+    print(f"docs/agua/: {t.uf.nunique()} estados, {len(t)} municípios")
 
 
 # ---------------------------------------------------------------- site
@@ -291,6 +344,8 @@ def main() -> None:
     # newline="\n": no Windows o Python gravaria "\r\n", o script mudaria e o hash da CSP deixaria de valer
     destino.write_text(pagina, encoding="utf-8", newline="\n")
     print(f"docs/index.html gerado: {len(pagina.encode('utf-8')) / 1e6:.2f} MB (dados fixos {len(texto.encode('utf-8')) / 1e6:.2f} MB)")
+    malha_municipios()
+    agua_por_uf()
     previa()
 
 

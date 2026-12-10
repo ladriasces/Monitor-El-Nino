@@ -152,6 +152,18 @@ def validar_noticias(N: dict) -> None:
     aviso(len(N["noticias"]) > 0, "nenhuma notícia")
 
 
+def validar_seca(S: dict) -> None:
+    """Seca do Cemaden: 12 meses, todos os municípios, classes de 0 (sem dado) a 6 e link oficial."""
+    erro(len(S["meses"]) == 12 and S["meses"][-1] == S["mes"], "seca: meses inconsistentes")
+    erro(len(S["iis3"]) >= 5500 and len(S["iis6"]) >= 5500, f"seca: só {len(S['iis3'])} municípios")
+    erro(all(re.fullmatch(r"\d{7}", k) and re.fullmatch(r"[0-6]{12}", v) for k, v in S["iis3"].items()),
+         "seca: código de município ou classe inválidos")
+    erro(all(v in "0123456" and len(v) == 1 for v in S["iis6"].values()), "seca: classe do IIS-6 inválida")
+    erro(link_ok(S["pagina"]) and S["pagina"].startswith("https://www.gov.br/cemaden/"), "seca: link fora do site do Cemaden")
+    # o Cemaden publica o mês anterior por volta do dia 10: mais de 75 dias indica que a coleta parou
+    aviso(recente(S["mes"] + "-28", 75), f"seca: último mês publicado é {S['mes']}")
+
+
 # ---------------------------------------------------------------- site
 def validar_site() -> None:
     """A proteção do site (CSP) autoriza o script do painel pelo hash exato do conteúdo. Se o arquivo
@@ -170,10 +182,10 @@ def validar_site() -> None:
 
 
 VALIDADORES = {"enso": validar_enso, "pacifico": validar_pacifico, "clima": validar_clima, "focos": validar_focos, "avisos": validar_avisos,
-               "mundo": validar_mundo, "swic": validar_swic, "noticias": validar_noticias}
+               "mundo": validar_mundo, "swic": validar_swic, "noticias": validar_noticias, "seca": validar_seca}
 # Arquivos que podem faltar sem bloquear a publicação (o site funciona sem eles): o mapa do Pacífico
-# é só o fundo do cabeçalho.
-OPCIONAIS = {"pacifico"}
+# é só o fundo do cabeçalho, e a seca, sem o arquivo, mostra "dados indisponíveis".
+OPCIONAIS = {"pacifico", "seca"}
 
 
 def validar() -> None:

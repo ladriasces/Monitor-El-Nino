@@ -13,14 +13,14 @@
  *        Monitor-El-Nino, permissão "Actions: Read and write").
  *      A chave fica só nas propriedades do script: nunca escreva a chave neste código.
  *   3. No editor, escolha a função "acionar" e clique em Executar (autorize o acesso pedido). Deve surgir
- *      uma execução nova em github.com/ladriasces/Monitor-El-Nino/actions, do tipo workflow_dispatch.
+ *      uma execução nova em github.com/projetomeridiano/Monitor-El-Nino/actions, do tipo workflow_dispatch.
  *   4. Escolha a função "instalar" e clique em Executar: cria o gatilho de 15 em 15 minutos.
  *
  * Manutenção: a chave do GitHub expira (no máximo em 1 ano). Quando expirar, o Google envia por e-mail o
  * aviso de falha do gatilho; crie uma chave nova no GitHub e troque o valor de GITHUB_TOKEN no passo 2.
  */
 
-const REPOSITORIO = "ladriasces/Monitor-El-Nino";
+const REPOSITORIO = "projetomeridiano/Monitor-El-Nino";
 const ROTINA = "atualizar.yml";
 
 /** Dispara a rotina no modo "agenda". Falha (e o Google avisa por e-mail) se o GitHub recusar. */

@@ -3,7 +3,7 @@
 Roda no computador do LADRI (precisa do geopandas: pip install geopandas); o resultado vai para o repositório.
 
   python 00_referencias.py                 # tudo o que ainda não existe
-  python 00_referencias.py --refazer focos # refaz uma etapa (malhas|locais|normais|focos|agua)
+  python 00_referencias.py --refazer focos # refaz uma etapa (malhas|locais|normais|focos|agua|sinisa)
 
 Etapas:
   malhas  IBGE (estados, regiões imediatas, mesorregiões e municípios) e Natural Earth (mundo) -> data/raw/geo/
@@ -14,6 +14,8 @@ Etapas:
           e o ano corrente (arquivos mensais) -> data/ref/focos_*.csv
   agua    ANA, Atlas Águas (2021): segurança hídrica do abastecimento urbano, mananciais e sistemas de
           cada município -> data/ref/atlas_aguas.csv (retrato de 2020/2021; a ANA não prevê atualização)
+  sinisa  Ministério das Cidades, SINISA (ano de referência 2023): atendimento com rede de água, perdas e
+          rodízios ou racionamentos de cada município -> data/ref/sinisa_agua.csv (atualizar a cada edição)
 """
 from __future__ import annotations
 
@@ -217,10 +219,62 @@ def agua() -> None:
     print(f"Atlas Águas: {len(t)} municípios")
 
 
+# ---------------------------------------------------------------- serviço de água (SINISA)
+SINISA = ("https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/arquivos/"
+          "SINISA_Resultados_Ref2023.zip")
+# Motivos de rodízio que dizem algo por si; "Outro" e "Consultar dado por prestador" ficam de fora
+MOTIVO_RODIZIO = {"Baixa disponibilidade do manancial": "Pouca água no manancial",
+                  "Insuficiência de sistema de produção": "Produção insuficiente",
+                  "Insuficiência de sistema de distribuição": "Rede de distribuição insuficiente"}
+
+
+def _aba_sinisa(arquivo: zipfile.ZipFile, trecho: str, aba: str) -> pd.DataFrame:
+    """Lê uma aba das planilhas do SINISA (base municipal). A linha de códigos (cod_IBGE, IAG0001…)
+    vira o cabeçalho; os textos como "Não Calc.- Div/0" (indicador não calculado) viram vazio depois."""
+    nome = next(n for n in arquivo.namelist() if "Base Municipal" in n and trecho in n)
+    bruto = pd.read_excel(io.BytesIO(arquivo.read(nome)), sheet_name=aba, header=None, dtype=object)
+    linha = bruto.index[bruto.iloc[:, 0] == "cod_IBGE"][0]
+    d = bruto.iloc[linha + 1:].set_axis([str(c).strip() for c in bruto.iloc[linha]], axis=1)
+    d = d[d.cod_IBGE.notna()].copy()
+    d["ibge"] = d.cod_IBGE.astype(int).astype(str)
+    if d.ibge.duplicated().any():
+        raise RuntimeError(f"SINISA, {aba}: município repetido na base municipal")
+    return d.set_index("ibge")
+
+
+def sinisa() -> None:
+    """Ministério das Cidades, SINISA (ano de referência 2023, a edição mais recente com planilhas):
+    atendimento com rede de água, perdas na distribuição e rodízios ou racionamentos do ano, por
+    município (base municipal, que soma os prestadores de cada cidade). Conteúdo do gov.br sob a
+    licença Creative Commons Atribuição-SemDerivações 3.0: os valores entram sem alteração, com a fonte."""
+    conteudo = baixar(SINISA, RAW / "agua" / "SINISA_Resultados_Ref2023.zip", cache=True, timeout=300)
+    arq = zipfile.ZipFile(io.BytesIO(conteudo))
+    atend = _aba_sinisa(arq, "_Indicadores_", "Atendimento")
+    oper = _aba_sinisa(arq, "_Indicadores_", "Estruturais e Operacionais")
+    tec = _aba_sinisa(arq, "Gestao Tecnica", "Gestão Técnica de Água")
+    num = lambda s: pd.to_numeric(s, errors="coerce")   # noqa: E731
+    t = pd.DataFrame({
+        "atend_total": num(atend.IAG0001),        # % da população com rede de água
+        "atend_urbano": num(atend.IAG0002),       # % da população urbana com rede de água
+        # % da água produzida perdida na distribuição; valor negativo (consumo informado maior que o
+        # volume produzido, 19 municípios em 2023) é erro de declaração e fica vazio
+        "perdas": num(oper.IAG2013).where(lambda s: s.between(0, 100)),
+        "rodizios": pd.to_numeric(tec.GTA3003, errors="coerce").astype("Int64"),  # interrupções sistemáticas
+        "motivo_rodizio": tec.GTA3004.map(MOTIVO_RODIZIO),
+        "prestador": atend.CAD0005.map(lambda v: " ".join(str(v).split()) if pd.notna(v) else None),
+    })
+    t.index.name = "ibge"
+    t.loc[t.rodizios.fillna(0) == 0, "motivo_rodizio"] = None
+    if len(t) < 5000 or t.atend_total.isna().sum() > 100:
+        raise RuntimeError(f"SINISA inesperado: {len(t)} municípios, {t.atend_total.isna().sum()} sem atendimento")
+    t.sort_index().to_csv(REF / "sinisa_agua.csv")
+    print(f"SINISA: {len(t)} municípios")
+
+
 # Cada etapa e o arquivo que indica que ela já foi feita (só roda de novo com --refazer)
 ETAPAS = {"malhas": (malhas, GEO / "br_municipios.geojson"), "locais": (locais, REF / "mesorregioes.csv"),
           "normais": (normais, REF / "normais_power.csv"), "focos": (focos, REF / "focos_ref_diario.csv"),
-          "agua": (agua, REF / "atlas_aguas.csv")}
+          "agua": (agua, REF / "atlas_aguas.csv"), "sinisa": (sinisa, REF / "sinisa_agua.csv")}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Tabelas de referência da plataforma El Niño.")

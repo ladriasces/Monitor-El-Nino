@@ -99,24 +99,35 @@ def malha_municipios(tolerancia: float = 0.012) -> None:
 
 
 def agua_por_uf() -> None:
-    """Atlas Águas (ANA, 2021) de cada município, um arquivo por estado: [ISH-U (1 mínima a 5 máxima),
-    vulnerabilidade do manancial, situação do sistema produtor, cobertura da rede (%), operador, tipo de
-    operador, sistemas produtores, mananciais, tipo de manancial]."""
-    t = pd.read_csv(REF / "atlas_aguas.csv", dtype=str, keep_default_na=False)
+    """Abastecimento de água de cada município, um arquivo por estado. Cada município é uma lista:
+    Atlas Águas (ANA, 2021): [0] ISH-U (1 mínima a 5 máxima), [1] vulnerabilidade do manancial,
+    [2] situação do sistema produtor, [3] cobertura da rede (%), [4] operador, [5] tipo de operador,
+    [6] sistemas produtores, [7] mananciais, [8] tipo de manancial;
+    SINISA (Ministério das Cidades, 2023): [9] população com rede de água (%), [10] perdas na
+    distribuição (%), [11] rodízios ou racionamentos no ano, [12] motivo do rodízio, [13] prestador.
+    Campo sem dado = null."""
+    atlas = pd.read_csv(REF / "atlas_aguas.csv", dtype=str, keep_default_na=False)
+    sinisa = pd.read_csv(REF / "sinisa_agua.csv", dtype=str, keep_default_na=False)
+    t = atlas.merge(sinisa, on="ibge", how="outer").fillna("")
     uf = pd.read_csv(REF / "municipios.csv", dtype=str).set_index("ibge").uf
     t["uf"] = t.ibge.map(uf)
     if t.uf.isna().any():
-        raise RuntimeError(f"Atlas Águas com municípios fora da lista do IBGE: {list(t.ibge[t.uf.isna()])[:5]}")
-    campos = ["ish", "manancial", "sistema", "cobertura", "operador", "tipo_operador", "sistemas", "mananciais", "tipo_manancial"]
+        raise RuntimeError(f"Água: municípios fora da lista do IBGE: {list(t.ibge[t.uf.isna()])[:5]}")
+    inteiro = lambda v: int(v) if v else None   # noqa: E731
+    real = lambda v: float(v) if v else None    # noqa: E731
+    texto = lambda v: v or None                 # noqa: E731
+    formato = [("ish", inteiro), ("manancial", texto), ("sistema", texto), ("cobertura", real),
+               ("operador", texto), ("tipo_operador", texto), ("sistemas", texto), ("mananciais", texto),
+               ("tipo_manancial", texto), ("atend_total", real), ("perdas", real),
+               ("rodizios", inteiro), ("motivo_rodizio", texto), ("prestador", texto)]
     pasta = RAIZ / "docs" / "agua"
     pasta.mkdir(exist_ok=True)
     for sigla, grupo in t.groupby("uf"):
-        dados = {r.ibge: [int(r.ish) if r.ish else None, *[getattr(r, c) or None for c in campos[1:3]],
-                          float(r.cobertura) if r.cobertura else None, *[getattr(r, c) or None for c in campos[4:]]]
-                 for r in grupo.itertuples()}
+        dados = {r["ibge"]: [f(r[c]) for c, f in formato] for r in grupo.to_dict("records")}
         (pasta / f"{sigla}.json").write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")),
                                              encoding="utf-8", newline="\n")
-    print(f"docs/agua/: {t.uf.nunique()} estados, {len(t)} municípios")
+    print(f"docs/agua/: {t.uf.nunique()} estados, {len(t)} municípios "
+          f"({(atlas.ibge.isin(sinisa.ibge)).sum()} com Atlas e SINISA)")
 
 
 # ---------------------------------------------------------------- site

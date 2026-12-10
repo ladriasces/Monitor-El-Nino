@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Uk6vVt8Z3EESyq76SJyzzcbNCbDXVPR2yClA7BZDdKo=' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ladri.goatcounter.com; connect-src 'self' https://ladri.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wK7BTbY/V1M148x1AxuMI4M6T5liihhh5Vayl9SKuiM=' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ladri.goatcounter.com; connect-src 'self' https://ladri.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Acompanhe o El Niño, a chuva, o calor, as queimadas, os alertas e as notícias sobre o clima no Brasil e no mundo, com dados abertos de fontes oficiais. Projeto Meridiano · ASCES-UNITA.">
@@ -215,6 +215,7 @@ input[type="search"] { width: 240px; max-width: 100%; }
 .linhas { display: grid; gap: 4px; font-size: .86rem; }
 .linhas > div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
 .linhas > div span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.sub-agua { margin: 12px 0 4px; font-size: .8rem; font-weight: 600; color: var(--muted); }
 
 /* Gráficos */
 .grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -677,7 +678,7 @@ footer a { color: var(--ink); text-underline-offset: 2px; }
           <li><b>Mundo:</b> Global Disaster Alert and Coordination System, GDACS (alertas de desastres; ONU e Comissão Europeia) e Copernicus Climate Change Service, Climate Pulse (temperatura média global do ERA5). Contém informações modificadas do Copernicus Climate Change Service.</li>
           <li><b>Notícias:</b> <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a> (base aberta que monitora notícias do mundo todo; usamos as manchetes em português de veículos brasileiros sobre clima e desastres) e canais RSS oficiais da Agência Brasil (EBC, que autoriza a reprodução com indicação da fonte), da ONU News em português e do Cemaden. A plataforma mostra só a manchete, o veículo, a data e o link para a notícia original. Não reproduz textos nem fotos, e agregadores (como o Google Notícias) não são usados.</li>
           <li><b>Seca:</b> Centro Nacional de Monitoramento e Alertas de Desastres Naturais (Cemaden), <a href="https://www.gov.br/cemaden/pt-br/assuntos/monitoramento/impactos-seca/monitoramento-de-seca-para-o-brasil" target="_blank" rel="noopener noreferrer">Índice Integrado de Seca (IIS)</a> de cada município, publicado uma vez por mês. O índice junta a falta de chuva, a umidade do solo e a saúde da vegetação. Usamos a escala de 3 meses (IIS-3, a dos boletins do Cemaden) nos últimos 12 meses e a de 6 meses no último mês.</li>
-          <li><b>Abastecimento de água:</b> Agência Nacional de Águas e Saneamento Básico (ANA), <a href="http://atlas.ana.gov.br" target="_blank" rel="noopener noreferrer">Atlas Águas (2021)</a>: índice de segurança hídrica do abastecimento urbano, mananciais e sistemas de cada município, com dados de 2020. Acesso livre com citação da fonte.</li>
+          <li><b>Abastecimento de água:</b> Agência Nacional de Águas e Saneamento Básico (ANA), <a href="http://atlas.ana.gov.br" target="_blank" rel="noopener noreferrer">Atlas Águas (2021)</a>: índice de segurança hídrica do abastecimento urbano, mananciais e sistemas de cada município, com dados de 2020. Acesso livre com citação da fonte. E Ministério das Cidades, <a href="https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa" target="_blank" rel="noopener noreferrer">Sistema Nacional de Informações em Saneamento Básico (SINISA)</a>, ano de referência 2023, base municipal: população com rede de água, perdas na distribuição e rodízios ou racionamentos do ano, informados por quem presta o serviço em cada cidade. Os valores aparecem como o SINISA publicou (licença Creative Commons Atribuição-SemDerivações 3.0).</li>
           <li><b>Mapas:</b> IBGE (estados, regiões imediatas, mesorregiões e municípios) e Natural Earth (mundo).</li>
           <li><b>Mapa do Pacífico no topo da página:</b> anomalia diária da temperatura da superfície do mar NOAA OI SST V2 High Resolution, fornecida pelo NOAA PSL, Boulder, Colorado, EUA, em <a href="https://psl.noaa.gov" target="_blank" rel="noopener noreferrer">psl.noaa.gov</a> (média de cada bloco de 1°).</li>
         </ul>
@@ -698,12 +699,13 @@ footer a { color: var(--ink); text-underline-offset: 2px; }
           <li>Os valores de cada região imediata vêm de um ponto da grade de dados (cerca de 50 km). Não são medições de uma estação no município, e chuvas muito localizadas podem não aparecer.</li>
           <li><b>Classes de seca do Cemaden:</b> fraca, moderada, severa, extrema e excepcional. O índice olha para os últimos 3 meses: um mês chuvoso não tira o município da seca de uma vez. "Há quanto tempo" conta os meses seguidos, até o último, em alguma classe de seca.</li>
           <li><b>Segurança hídrica do abastecimento (ANA):</b> vai de mínima a máxima e mede a estrutura do abastecimento da área urbana em 2020 (vulnerabilidade dos mananciais, capacidade de produção e eficiência da rede). Não diz se está faltando água hoje. Uma cidade com segurança alta pode ter rodízio em anos muito secos, e obras feitas depois de 2020 não aparecem.</li>
+          <li><b>Serviço de água (SINISA):</b> a população com rede de água inclui a zona rural. A água perdida na distribuição é a parte da água produzida que não chega a ser consumida (vazamentos, ligações irregulares e erros de medição). Rodízio ou racionamento conta as interrupções programadas do ano por falta de água, e o motivo aparece quando o prestador informou falta de água no manancial ou sistema insuficiente. Quando o SINISA não calculou um indicador, ou quando o valor informado é impossível (perdas negativas, em 19 municípios), o campo não aparece.</li>
           <li><b>Focos no mesmo período:</b> para estados e biomas, a média dos anos anteriores considera os meses completos mais a fração do mês atual já decorrida.</li>
         </ul>
         <h3>Limites e responsabilidade</h3>
         <p>Esta é uma plataforma de informação e de educação. Ela <b>não substitui os alertas oficiais</b>. Em situação de risco, siga a Defesa Civil (telefone 199, alertas por SMS no 40199) e o INMET.</p>
         <h3>Atualização</h3>
-        <p>Uma rotina automática no GitHub busca as fontes, recalcula os indicadores e publica o site. Um acionador dispara essa rotina a cada 15 minutos, e cada execução busca só o que está na hora: avisos meteorológicos e notícias, a cada hora; focos de queimada e índices do El Niño, a cada seis horas; temperatura do mar, chuva, temperatura, previsão e desastres no mundo, uma vez por dia, de madrugada, porque essas fontes publicam dados novos no máximo diariamente. A seca do Cemaden é conferida uma vez por dia e muda quando sai o boletim do mês, em geral por volta do dia 10. O Atlas Águas da ANA é fixo. A data e a hora de cada fonte aparecem no painel.</p>
+        <p>Uma rotina automática no GitHub busca as fontes, recalcula os indicadores e publica o site. Um acionador dispara essa rotina a cada 15 minutos, e cada execução busca só o que está na hora: avisos meteorológicos e notícias, a cada hora; focos de queimada e índices do El Niño, a cada seis horas; temperatura do mar, chuva, temperatura, previsão e desastres no mundo, uma vez por dia, de madrugada, porque essas fontes publicam dados novos no máximo diariamente. A seca do Cemaden é conferida uma vez por dia e muda quando sai o boletim do mês, em geral por volta do dia 10. O Atlas Águas da ANA é fixo, e os dados do SINISA mudam quando sai uma nova edição, uma vez por ano. A data e a hora de cada fonte aparecem no painel.</p>
         <h3 id="privacidade">Privacidade e proteção de dados (LGPD)</h3>
         <p>O Monitor El Niño não tem cadastro, não usa cookies e não guarda dados que identifiquem quem acessa. As visitas são contadas de forma anônima (GoatCounter), e o site é hospedado no GitHub Pages, que registra o endereço IP por segurança. O município escolhido em “Meu lugar” fica só no seu navegador, e a localização não sai do aparelho.</p>
         <p>Responsável: Projeto Meridiano/ASCES-UNITA. Dúvidas, pedidos sobre seus dados ou retirada de manchetes: <a href="mailto:projetomeridianoasces@gmail.com">projetomeridianoasces@gmail.com</a>.</p>
@@ -844,7 +846,7 @@ footer a { color: var(--ink); text-underline-offset: 2px; }
       </svg>
       <figcaption class="biomas-nomes"><span>Amazônia</span><span>Caatinga</span><span>Cerrado</span><span>Pantanal</span><span>Mata Atlântica</span><span>Pampa</span></figcaption>
     </figure>
-    <span>Fontes: NOAA/CPC; NASA Langley Research Center, projeto POWER; <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>; INMET; Programa Queimadas/INPE; Organização Meteorológica Mundial (WMO SWIC) e serviços meteorológicos nacionais; GDACS; Copernicus Climate Change Service (C3S); Cemaden (seca); ANA (Atlas Águas); IBGE; Natural Earth; <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a>; Agência Brasil; ONU News; Cemaden.</span>
+    <span>Fontes: NOAA/CPC; NASA Langley Research Center, projeto POWER; <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>; INMET; Programa Queimadas/INPE; Organização Meteorológica Mundial (WMO SWIC) e serviços meteorológicos nacionais; GDACS; Copernicus Climate Change Service (C3S); Cemaden (seca); ANA (Atlas Águas); Ministério das Cidades (SINISA); IBGE; Natural Earth; <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a>; Agência Brasil; ONU News; Cemaden.</span>
     <span>Elaboração: Projeto Meridiano, ASCES-UNITA.</span>
     <span class="redes">Contato:
       <a href="https://www.instagram.com/ladri_asces/" target="_blank" rel="noopener" aria-label="Instagram do projeto (@ladri_asces)" title="Instagram @ladri_asces"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="ig-2" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285aeb"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#ig-2)"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1.05" fill="#fff"/></svg></a>
@@ -1534,22 +1536,36 @@ function blocoSeca(m) {
     <div class="meses-seca" role="list" aria-label="Seca nos últimos 12 meses">${S.meses.map((mes, i) => `<span role="listitem" title="${mesCurto(mes)}: ${CLASSES_SECA[+s[i]]}" aria-label="${mesCurto(mes)}: ${CLASSES_SECA[+s[i]]}"><i style="background:${corSeca(+s[i])}"></i>${MESES_ABREV[+mes.slice(5, 7) - 1]}</span>`).join("")}</div>
     <p class="nota">Índice Integrado de Seca (IIS) do <a href="${urlSegura(S.pagina)}" target="_blank" rel="noopener noreferrer">Cemaden</a>, que junta falta de chuva, umidade do solo e saúde da vegetação. Sai uma vez por mês.</p>`;
 }
-// Abastecimento de água (Atlas Águas, ANA): preenchido depois, quando o arquivo do estado chega
+// Abastecimento de água (Atlas Águas da ANA e SINISA): preenchido depois, quando o arquivo do estado chega
+const pct1 = v => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
 function preencherAgua(alvo, m) {
   if (!alvo) return;
   alvo.innerHTML = `<p class="muted">Carregando os dados do abastecimento…</p>`;
   aguaDoEstado(m.uf).then(A => {
     const a = A && A[m.ibge];
-    if (!a) { alvo.innerHTML = `<p class="muted">Sem dados do Atlas Águas para ${esc(m.nome)}.</p>`; return; }
-    const [ish, manancial, sistema, cobertura, operador, , , mananciais] = a;
-    alvo.innerHTML = `<div class="linhas">
-        <div><span>Segurança hídrica do abastecimento</span><span>${ISH[ish] || "—"}</span></div>
+    if (!a) { alvo.innerHTML = `<p class="muted">Sem dados de abastecimento de água para ${esc(m.nome)}.</p>`; return; }
+    const [ish, manancial, sistema, cobertura, operador, , , mananciais, , atend, perdas, rodizios, motivo, prestador] = a;
+    const temAtlas = ish != null || manancial || sistema || cobertura != null;
+    const temSinisa = atend != null || perdas != null || rodizios != null;
+    const atlas = !temAtlas ? "" : `<p class="sub-agua">Estrutura do abastecimento urbano (ANA, 2020)</p>
+      <div class="linhas">
+        ${ish != null ? `<div><span>Segurança hídrica do abastecimento</span><span>${ISH[ish]}</span></div>` : ""}
         ${manancial ? `<div><span>Manancial</span><span>${esc(manancial)}</span></div>` : ""}
         ${sistema ? `<div><span>Sistema produtor</span><span>${esc(sistema)}</span></div>` : ""}
-        ${cobertura != null ? `<div><span>Cobertura da rede de água</span><span>${cobertura.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</span></div>` : ""}
+        ${cobertura != null ? `<div><span>Cobertura da rede na área urbana</span><span>${pct1(cobertura)}</span></div>` : ""}
       </div>
       ${mananciais ? `<p class="nota" style="margin-top:6px">Abastecido por: ${esc(mananciais)}.${operador ? ` Operação: ${esc(operador)}.` : ""}</p>` : ""}
-      <p class="nota" style="margin-top:4px">ANA, <a href="http://atlas.ana.gov.br" target="_blank" rel="noopener noreferrer">Atlas Águas</a> (2021, dados de 2020). Mede a estrutura do abastecimento da área urbana (mananciais, produção e rede), e não se está faltando água agora.</p>`;
+      <p class="nota" style="margin-top:4px">ANA, <a href="http://atlas.ana.gov.br" target="_blank" rel="noopener noreferrer">Atlas Águas</a> (2021, dados de 2020). Mede a estrutura do abastecimento (mananciais, produção e rede), e não se está faltando água agora.</p>`;
+    const rodizio = rodizios == null ? null : rodizios > 0 ? `Sim, ${fmtInt.format(rodizios)} ${rodizios === 1 ? "registro" : "registros"}` : "Não houve";
+    const sinisa = !temSinisa ? `<p class="muted" style="margin-top:10px">O SINISA de 2023 não tem dados do serviço de água de ${esc(m.nome)}.</p>` : `<p class="sub-agua">Serviço de água em 2023 (SINISA)</p>
+      <div class="linhas">
+        ${atend != null ? `<div><span>População com rede de água</span><span>${pct1(atend)}</span></div>` : ""}
+        ${perdas != null ? `<div><span>Água perdida na distribuição</span><span>${pct1(perdas)}</span></div>` : ""}
+        ${rodizio ? `<div><span>Rodízio ou racionamento no ano</span><span>${rodizio}</span></div>` : ""}
+        ${motivo ? `<div><span>Motivo informado</span><span>${esc(motivo)}</span></div>` : ""}
+      </div>
+      <p class="nota" style="margin-top:4px">Ministério das Cidades, <a href="https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa" target="_blank" rel="noopener noreferrer">SINISA</a> (ano de referência 2023), com dados informados por ${prestador ? esc(prestador) : "quem presta o serviço"}. A população com rede inclui a zona rural, por isso pode ficar abaixo da cobertura urbana da ANA.</p>`;
+    alvo.innerHTML = atlas + sinisa;
   });
 }
 

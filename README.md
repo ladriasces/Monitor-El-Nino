@@ -1,6 +1,6 @@
 # Monitor El Niño
 
-**LADRI — Laboratório de Dados e Relações Internacionais · ASCES-UNITA**
+**Projeto Meridiano · ASCES-UNITA**
 
 🔗 **https://ladriasces.github.io/Monitor-El-Nino/**
 

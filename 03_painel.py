@@ -33,7 +33,7 @@ GOATCOUNTER = "ladri"   # contador anônimo de acessos (o mesmo do painel Eleiç
 REPO = "https://github.com/ladriasces/Monitor-El-Nino"
 SITE = "https://ladriasces.github.io/Monitor-El-Nino/"
 DESCRICAO = ("Acompanhe o El Niño, a chuva, o calor, as queimadas, os alertas e as notícias sobre o clima no "
-             "Brasil e no mundo, com dados abertos de fontes oficiais. LADRI · ASCES-UNITA.")
+             "Brasil e no mundo, com dados abertos de fontes oficiais. Projeto Meridiano · ASCES-UNITA.")
 
 
 # ---------------------------------------------------------------- malhas compactas para o D3
@@ -207,11 +207,11 @@ def previa() -> None:
             d.line([(x, y), (x, min(y + 8, y1))], fill=COR["texto"], width=2)
     d.text((x0 + 2, y0 - 8), "Niño 3.4", font=_fonte(sans, 20, {"wght": 600}), fill=COR["texto"], anchor="ld")
 
-    # Logo do LADRI (na cor do texto, como no site) e identificação, centralizados
-    logo = Image.open(PAINEL / "logo_ladri.png").convert("LA").getchannel("A")
+    # Logo do Projeto Meridiano (na cor do texto, como no site) e identificação, centralizados
+    logo = Image.open(PAINEL / "logo_meridiano.png").convert("LA").getchannel("A")
     logo = logo.resize((84, round(84 * logo.height / logo.width)), Image.LANCZOS)
     f_id = _fonte(sans, 18, {"wght": 650})
-    ident = "LADRI · ASCES-UNITA"
+    ident = "Projeto Meridiano · ASCES-UNITA"
     bx = (W - (logo.width + 14 + d.textlength(ident, font=f_id))) / 2
     im.paste(Image.new("RGB", logo.size, _rgb(COR["texto"])), (round(bx), 30), logo)
     d.text((bx + logo.width + 14, 30 + logo.height / 2), ident, font=f_id, fill=COR["texto2"], anchor="lm")
@@ -245,7 +245,7 @@ def main() -> None:
     """Preenche o template com os dados fixos e grava docs/index.html."""
     dados = base()
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
-    logo = base64.b64encode((PAINEL / "logo_ladri.png").read_bytes()).decode("ascii")
+    logo = base64.b64encode((PAINEL / "logo_meridiano.png").read_bytes()).decode("ascii")
     corpo = ((PAINEL / "template.html").read_text(encoding="utf-8")
              .replace("/*__BASE__*/null", texto).replace("__LOGO__", f"data:image/png;base64,{logo}")
              .replace("__REPO__", REPO)
@@ -266,7 +266,7 @@ def main() -> None:
 <link rel="canonical" href="{SITE}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="Monitor El Niño · LADRI">
+<meta property="og:site_name" content="Monitor El Niño · Projeto Meridiano">
 <meta property="og:title" content="Monitor El Niño">
 <meta property="og:description" content="{DESCRICAO}">
 <meta property="og:url" content="{SITE}">

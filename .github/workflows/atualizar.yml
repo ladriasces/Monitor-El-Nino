@@ -14,6 +14,7 @@
 # - Os JSON do dia (docs/dados/) não vão para o repositório: são gerados aqui e publicados direto no Pages.
 #   Só a série de focos do satélite de referência (data/ref/focos_ref_diario.csv), que cresce dia a dia, é gravada.
 # - 04_validar.py confere tudo antes de publicar: se reprovar, o site continua na última versão boa.
+# - Se a publicação no Pages falhar por erro passageiro do GitHub, a rotina tenta de novo uma vez, um minuto depois.
 # - As ações de terceiros estão fixadas pelo SHA do commit (com a versão no comentário), para que uma
 #   etiqueta alterada no repositório delas não mude o que roda aqui.
 #
@@ -86,7 +87,7 @@ jobs:
       id-token: write      # exigido pelo deploy do Pages
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
@@ -127,7 +128,16 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
           path: docs
+      # O deploy às vezes falha por um erro passageiro do GitHub ("No artifacts named github-pages"),
+      # mesmo com o pacote enviado. Nesse caso, espera um minuto e tenta de novo uma vez.
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
+      - name: Esperar antes da segunda tentativa de publicação
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
 
       - name: Gravar a série de focos

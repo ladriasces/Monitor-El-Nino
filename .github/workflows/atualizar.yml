@@ -1,8 +1,8 @@
 # Atualiza os dados e publica o site no GitHub Pages.
 #
 # - O GitHub não garante o horário das execuções agendadas (neste repositório, descarta quase todas).
-#   Por isso quem dispara a rotina a cada 15 minutos é o acionador do Google Apps Script, na conta do
-#   LADRI (acionador/acionador.gs), com o modo "agenda"; o agendamento abaixo fica só como reserva.
+#   Por isso quem dispara a rotina a cada 15 minutos é o acionador do Google Apps Script, na conta Google do
+#   projeto (acionador/acionador.gs), com o modo "agenda"; o agendamento abaixo fica só como reserva.
 #   Em cada execução, o primeiro job ("plano") decide, pela idade dos dados já publicados, o que está
 #   na hora (01_coleta.py --plano):
 #     avisos do INMET e da OMM e notícias: a cada hora; focos do INPE e índices do El Niño: a cada 6 horas;

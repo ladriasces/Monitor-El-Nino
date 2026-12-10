@@ -45,4 +45,4 @@ acionador/          acionador do Google que dispara a rotina a cada 15 minutos
 
 ## Créditos
 
-Desenvolvida pelo Projeto Meridiano com o auxílio do Claude (Anthropic). As fotos vêm do Wikimedia Commons, com licenças CC BY, e os créditos completos estão em **Dados e método**; a ilustração dos biomas foi feita para o site. Contato: [@ladri_asces](https://www.instagram.com/ladri_asces/) · ladri.lapri.asces@gmail.com
+Desenvolvida pelo Projeto Meridiano com o auxílio do Claude (Anthropic). As fotos vêm do Wikimedia Commons, com licenças CC BY, e os créditos completos estão em **Dados e método**; a ilustração dos biomas foi feita para o site. Contato: [@ladri_asces](https://www.instagram.com/ladri_asces/) · projetomeridianoasces@gmail.com
